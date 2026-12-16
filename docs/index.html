@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>@octo-sample の 2026年 — kotoshi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#050608;color:#fff;font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.stage{min-height:100%;display:grid;place-items:center}
+.card{position:relative;width:min(100vw,calc(100vh * 9 / 16));height:min(100vh,calc(100vw * 16 / 9));overflow:hidden;container-type:size;border-radius:min(2.4vh,18px);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+@media (max-width:600px){.card{border-radius:0}}
+.progress{position:absolute;z-index:5;top:3cqw;left:4cqw;right:4cqw;display:flex;gap:1cqw}
+.progress span{flex:1;height:.7cqw;border-radius:1cqw;background:rgba(127,127,127,.35);overflow:hidden}
+.progress i{display:block;height:100%;width:0;background:currentColor}
+.progress span.done i{width:100%}
+.progress span.now i{width:100%;transition:width .5s ease}
+.nav{position:absolute;top:0;bottom:0;z-index:4;background:none;border:0;cursor:pointer}
+.nav.prev{left:0;width:30%}.nav.next{right:0;width:70%}
+.slide{position:absolute;inset:0;padding:11cqw 7cqw 8cqw;display:flex;flex-direction:column;gap:3.2cqw;visibility:hidden;pointer-events:none}
+.slide.active{visibility:visible;pointer-events:auto;animation:enter .35s ease both}
+@keyframes enter{from{opacity:0;transform:scale(1.03)}}
+.slide > *{position:relative;z-index:1}
+.kicker{font-weight:900;font-size:4.2cqw;letter-spacing:.04em;opacity:.85}
+.display{font-family:"Dela Gothic One","Zen Kaku Gothic New",sans-serif;font-weight:400;line-height:1.12;letter-spacing:.01em}
+.display.xl{font-size:25cqw;line-height:1}
+.display.lg{font-size:15cqw}
+.display.md{font-size:9.6cqw}
+.display.sm{font-size:7.4cqw}
+.display small{font-size:.42em}
+.display em{font-style:normal}
+.break{word-break:break-all}
+.hero{font-family:"Dela Gothic One",sans-serif;line-height:.95;display:flex;align-items:baseline;gap:2cqw;margin-top:auto}
+.mega{font-size:31cqw;letter-spacing:-.02em}
+.big{font-size:1.5em}
+.unit{font-size:10cqw;font-family:"Zen Kaku Gothic New",sans-serif;font-weight:900}
+.keep{word-break:keep-all;overflow-wrap:anywhere}
+.nowrap{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dots{display:grid;grid-template-columns:repeat(15,1fr);gap:1.2cqw;align-content:start}
+.dots i{aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.85)}
+.slide.active .dots i{animation:fadein .3s both;animation-delay:calc(var(--i) * 6ms)}
+.lead{font-weight:900;font-size:7cqw;line-height:1.35}
+.sub{font-weight:700;font-size:4.6cqw;line-height:1.6;margin-top:auto}
+.hero + .sub,.hero + .chip + .sub{margin-top:0}
+.tiny{font-size:3cqw;opacity:.7;line-height:1.5}
+.chip{align-self:flex-start;font-weight:900;font-size:4.2cqw;padding:1.4cqw 3.4cqw;border-radius:10cqw;background:rgba(0,0,0,.18)}
+.chip.dark{background:rgba(0,0,0,.12)}
+.chip.blue{background:#3ea8ff;color:#fff}
+.hint{position:absolute;bottom:7cqw;right:7cqw;font-size:3.4cqw;opacity:.6;animation:nudge 1.6s ease-in-out infinite}
+@keyframes nudge{50%{transform:translateX(1.5cqw)}}
+.center{margin:auto 0;display:flex;flex-direction:column;gap:2.4cqw}
+.avatar{width:22cqw;height:22cqw;border-radius:50%;border:1cqw solid #39d353}
+.avatar.initial{display:grid;place-items:center;background:#161b22;font-family:"Dela Gothic One";font-size:9cqw;color:#39d353}
+.avatar.sm.initial{font-size:6cqw}
+.avatar.sm{width:13cqw;height:13cqw;border-width:.7cqw}
+
+/* themes */
+.t-intro{background:#0b0f14;color:#fff}
+.t-green{background:#39d353;color:#04220d}
+.t-dark{background:#0b0f14;color:#e6edf3}
+.t-orange{background:#ff5a36;color:#1f0700}
+.t-indigo{background:#2f2bd8;color:#fff}
+.t-yellow{background:#ffd23f;color:#251a00}
+.t-black{background:#111;color:#fff}
+.t-paper{background:#f4efe6;color:#141414}
+.t-purple{background:#7b2ff7;color:#fff}
+.t-teal{background:#00b4a6;color:#00201d}
+.t-clay{background:#e8794a;color:#1e0c04}
+.t-zenn{background:#3ea8ff;color:#fff}
+.t-white{background:#fff;color:#111}
+.t-summary{background:radial-gradient(120% 80% at 0% 0%,#39d353 0%,transparent 55%),radial-gradient(120% 90% at 100% 100%,#3ea8ff 0%,transparent 55%),#0b0f14;color:#fff}
+
+/* intro grass */
+.grass{position:absolute;inset:0;display:grid;grid-template-columns:repeat(6,1fr);gap:3cqw;padding:6cqw;opacity:.22;z-index:0}
+.grass i{border-radius:2cqw;background:#39d353;opacity:0;animation:pop 3.2s ease-in-out infinite;animation-delay:calc(var(--i) * 97ms % 3000ms)}
+@keyframes pop{0%,100%{opacity:.05}50%{opacity:1}}
+
+/* animated numbers + bars */
+.bar{transform-origin:bottom;transform:scaleY(var(--v))}
+.slide.active .bar{animation:grow .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleY(0)}}
+
+/* heatmap */
+.cal{display:grid;grid-template-columns:repeat(3,1fr);gap:3.2cqw 3.6cqw}
+.mon span{display:block;font-size:2.8cqw;font-weight:700;opacity:.7;margin-bottom:.8cqw}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:.55cqw}
+.days b{aspect-ratio:1;border-radius:.6cqw;background:#161b22}
+.days b.pad{background:none}
+.days b.lx{background:#0f1318}
+.days b.l1{background:#0e4429}.days b.l2{background:#006d32}.days b.l3{background:#26a641}.days b.l4{background:#39d353}
+.days b.best{outline:.5cqw solid #fff;outline-offset:.2cqw}
+.slide.active .days b{animation:fadein .5s both}
+.t-dark em{color:#39d353}
+@keyframes fadein{from{opacity:0;transform:scale(.4)}}
+
+/* months */
+.bars{display:flex;align-items:flex-end;gap:1.4cqw;height:58cqw}
+.bars .col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:1cqw}
+.bars .bar{width:100%;height:46cqw;border-radius:1.2cqw 1.2cqw .4cqw .4cqw;background:rgba(0,0,0,.28)}
+.bars .peak .bar{background:#1f0700}
+.bars .v{font-size:2.6cqw;font-weight:900;opacity:.8}
+.bars .k{font-size:3cqw;font-weight:900}
+
+/* rhythm */
+.clock{width:72cqw;align-self:center;overflow:visible}
+.clock circle{fill:rgba(255,255,255,.08)}
+.clock line{stroke:rgba(255,255,255,.55);stroke-width:2.6;stroke-linecap:round}
+.clock line.pk{stroke:#ffd23f}
+.slide.active .clock line{animation:fadein .6s both;animation-delay:var(--d)}
+.clock text{fill:currentColor;font-size:4px;text-anchor:middle;opacity:.6;font-weight:700}
+.week{display:flex;gap:2cqw;height:16cqw;align-items:flex-end}
+.wd{flex:1;display:flex;flex-direction:column;align-items:center;gap:1cqw;height:100%;justify-content:flex-end}
+.wd .bar{width:100%;height:11cqw;border-radius:1cqw;background:rgba(255,255,255,.35)}
+.wd.peak .bar{background:#ffd23f}
+.wd span{font-size:3cqw;font-weight:900}
+
+/* streak */
+.chain{display:grid;grid-template-columns:repeat(7,1fr);gap:2cqw;margin-top:4cqw;width:72cqw}
+.chain i{aspect-ratio:1;border-radius:1.6cqw;background:#251a00}
+.chain span{grid-column:span 2;font-weight:900;font-size:4cqw;align-self:center}
+.slide.active .chain i{animation:fadein .35s both;animation-delay:calc(var(--i) * 40ms)}
+
+/* ranking */
+.ranking{list-style:none;display:flex;flex-direction:column;gap:3.4cqw;margin-top:2cqw}
+.ranking li{display:grid;grid-template-columns:7cqw 1fr 11cqw;grid-template-rows:auto auto;column-gap:2cqw;row-gap:1cqw;align-items:center}
+.slide.active .ranking li{animation:slidein .5s both;animation-delay:calc(var(--i) * 90ms)}
+@keyframes slidein{from{opacity:0;transform:translateX(-6cqw)}}
+.rank{grid-column:1;grid-row:1 / 3;font-family:"Dela Gothic One";font-size:8cqw;color:#ff7ac6}
+.ranking .name{grid-column:2;grid-row:1;font-weight:900;font-size:4.4cqw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ranking .cnt{grid-column:3;grid-row:1 / 3;text-align:right;font-weight:900;font-size:4.4cqw}
+.meter{grid-column:2;grid-row:2;height:1.6cqw;background:rgba(255,255,255,.12);border-radius:2cqw;overflow:hidden}
+.meter i{display:block;height:100%;width:calc(var(--v) * 100%);background:var(--c);border-radius:2cqw}
+
+/* languages */
+.langs{display:flex;flex-direction:column;gap:1.4cqw;flex:1;min-height:0}
+.lang{flex:var(--w) 1 0;min-height:7cqw;border-radius:2.4cqw;padding:0 4cqw;display:flex;align-items:center;justify-content:space-between;font-weight:900;font-size:4.6cqw}
+.slide.active .lang{animation:slidein .5s both;animation-delay:calc(var(--i) * 80ms)}
+.lpct{font-family:"Dela Gothic One"}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:2.4cqw;margin-top:auto}
+.stats.light{grid-template-columns:repeat(2,1fr)}
+.stat{background:rgba(255,255,255,.14);border-radius:3cqw;padding:4cqw 3cqw}
+.sv{font-family:"Dela Gothic One";font-size:8cqw}
+.sl{font-weight:700;font-size:3.4cqw;opacity:.85}
+.stats + .sub{margin-top:0}
+
+/* tags */
+.tags{list-style:none;display:flex;flex-wrap:wrap;gap:1.6cqw}
+.tags li{background:rgba(0,0,0,.14);border-radius:10cqw;padding:1.2cqw 3cqw;font-weight:900;font-size:3.4cqw}
+.tags li em{font-style:normal;margin-left:1cqw;opacity:.7}
+.tags li.more{background:rgba(0,0,0,.28);color:#fff}
+.slide.active .tags li{animation:fadein .4s both;animation-delay:calc(var(--i) * 50ms)}
+
+/* ai */
+.donut-wrap{position:relative;width:62cqw;align-self:center;margin-top:2cqw}
+.donut{width:100%;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:13}
+.donut .track{stroke:rgba(0,0,0,.14)}
+.donut .arc{stroke:#1e0c04;stroke-linecap:round;stroke-dasharray:var(--len) var(--C)}
+.slide.active .donut .arc{animation:draw 1.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes draw{from{stroke-dasharray:0 var(--C)}}
+.donut-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"Dela Gothic One";font-size:11cqw}
+.donut-num small{font-size:.5em}
+.tools{list-style:none;display:flex;gap:2cqw;justify-content:center;flex-wrap:wrap}
+.tools li{background:#1e0c04;color:#ffd9c7;border-radius:10cqw;padding:1.2cqw 3.4cqw;font-weight:900;font-size:3.6cqw}
+.tools em{font-style:normal;margin-left:1.4cqw;opacity:.7}
+.trend{height:16cqw;width:100%}
+.trend polyline{fill:none;stroke:#1e0c04;stroke-width:1.4;vector-effect:non-scaling-stroke}
+.trend circle{fill:#1e0c04}
+
+/* zenn */
+.emoji{font-size:30cqw;line-height:1;margin-top:auto}
+.t-white .sub{opacity:.75}
+
+/* crossover */
+.xchart{display:flex;align-items:flex-end;gap:1.2cqw;height:70cqw}
+.xcol{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:1cqw}
+.emojis{display:flex;flex-direction:column-reverse;align-items:center;gap:.4cqw;font-size:4.6cqw;line-height:1}
+.emojis .plus{font-size:2.6cqw;font-weight:900;opacity:.8}
+.slide.active .emojis span{animation:fadein .5s both;animation-delay:.6s}
+.xcol .bar{width:100%;height:38cqw;background:#26a641;border-radius:1cqw}
+.xcol .k{font-size:3cqw;font-weight:900;opacity:.7}
+.legend{font-size:3.2cqw;font-weight:700;opacity:.8;display:flex;gap:2cqw;align-items:center}
+.legend i.g{width:3cqw;height:3cqw;border-radius:.6cqw;background:#26a641;display:inline-block}
+.legend span{margin-left:2cqw}
+
+/* summary */
+.card-top{display:flex;gap:3cqw;align-items:center}
+.who{font-weight:900;font-size:5cqw}
+.yr{font-size:3.4cqw;opacity:.75;letter-spacing:.08em;text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4cqw}
+.grid div{background:rgba(255,255,255,.1);backdrop-filter:blur(6px);border-radius:3cqw;padding:3.4cqw}
+.grid dt{font-size:3.2cqw;font-weight:700;opacity:.75}
+.grid dd{font-family:"Dela Gothic One";font-size:6.4cqw;margin-top:.6cqw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid dt{white-space:nowrap}
+.actions{display:flex;gap:2cqw;position:relative;z-index:6}
+.btn{flex:1;text-align:center;font:inherit;font-weight:900;font-size:3.8cqw;padding:3cqw;border-radius:10cqw;background:#fff;color:#0b0f14;text-decoration:none;border:0;cursor:pointer}
+.btn.ghost{background:transparent;color:#fff;border:.4cqw solid rgba(255,255,255,.5)}
+.brand{font-family:"Dela Gothic One";font-size:3.4cqw;opacity:.6;text-align:right}
+.t-summary .sub{margin-top:0}
+
+/* overview mode: ?all — every slide side by side, handy for screenshots */
+body.all .stage{display:flex;flex-wrap:wrap;gap:24px;padding:24px;justify-content:center}
+body.all .card{display:contents}
+body.all .progress,body.all .nav{display:none}
+body.all .frame{position:relative;width:360px;height:640px;container-type:size;border-radius:16px;overflow:hidden}
+body.all .slide{visibility:visible;animation:none}
+body.all .slide *{animation:none!important}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="card">
+    <div class="progress"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div>
+    <section class="slide t-intro active" data-id="intro" aria-label="1 / 15">
+      <div class="grass" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i><i style="--i:16"></i><i style="--i:17"></i><i style="--i:18"></i><i style="--i:19"></i><i style="--i:20"></i><i style="--i:21"></i><i style="--i:22"></i><i style="--i:23"></i><i style="--i:24"></i><i style="--i:25"></i><i style="--i:26"></i><i style="--i:27"></i><i style="--i:28"></i><i style="--i:29"></i><i style="--i:30"></i><i style="--i:31"></i><i style="--i:32"></i><i style="--i:33"></i><i style="--i:34"></i><i style="--i:35"></i><i style="--i:36"></i><i style="--i:37"></i><i style="--i:38"></i><i style="--i:39"></i><i style="--i:40"></i><i style="--i:41"></i><i style="--i:42"></i><i style="--i:43"></i><i style="--i:44"></i><i style="--i:45"></i><i style="--i:46"></i><i style="--i:47"></i></div>
+      <div class="center">
+        <div class="avatar  initial">O</div>
+        <p class="kicker">@octo-sample</p>
+        <h1 class="display xl">2026</h1>
+        <p class="lead">あなたの一年を<br />振り返ろう</p>
+        
+      </div>
+      <p class="hint">タップして進む →</p></section>
+<section class="slide t-green" data-id="total" aria-label="2 / 15">
+      <p class="kicker">今年のコントリビューション</p>
+      <div class="hero"><span class="num mega" data-to="907">907</span></div>
+      <p class="chip">前年比 +43%</p>
+      <p class="sub">1日あたり 2.5 回。コミット 544、PR 64、レビュー 31。</p>
+      <p class="tiny">うち 40 件はプライベートでの活動</p></section>
+<section class="slide t-dark" data-id="heatmap" aria-label="3 / 15">
+      <p class="kicker">草の生え方</p>
+      <h2 class="display md">一番熱かった日は<br /><em>6月13日（土）</em></h2>
+      <div class="cal"><div class="mon"><span>1月</span><div class="days"><b class="pad"></b><b class="pad"></b><b class="pad"></b><b class="pad"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l1"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l2"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l1"></b><b class="l0"></b><b class="l0"></b><b class="l1"></b><b class="l0"></b><b class="l1"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b></div></div><div class="mon"><span>2月</span><div class="days"><b class="l2"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l2"></b><b class="l0"></b><b class="l0"></b><b class="l2"></b><b class="l1"></b><b class="l0"></b><b class="l1"></b><b class="l0"></b><b class="l1"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l1"></b><b class="l2"></b><b class="l0"></b><b class="l2"></b><b class="l1"></b><b class="l1"></b><b class="l1"></b></div></div><div class="mon"><span>3月</span><div class="days"><b class="l0"></b><b class="l0"></b><b class="l2"></b><b class="l2"></b><b class="l1"></b><b class="l0"></b><b class="l2"></b><b class="l2"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l2"></b><b class="l1"></b><b class="l2"></b><b class="l3"></b><b class="l0"></b><b class="l0"></b><b class="l3"></b><b class="l0"></b><b class="l0"></b><b class="l1"></b><b class="l0"></b><b class="l0"></b><b class="l2"></b><b class="l0"></b><b class="l0"></b><b class="l1"></b><b class="l1"></b><b class="l0"></b><b class="l2"></b><b class="l0"></b></div></div><div class="mon"><span>4月</span><div class="days"><b class="pad"></b><b class="pad"></b><b class="pad"></b><b class="l1"></b><b class="l2"></b><b class="l0"></b><b class="l3"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l2"></b><b class="l1"></b><b class="l1"></b><b class="l3"></b><b class="l0"></b><b class="l3"></b><b class="l3"></b><b class="l0"></b><b class="l1"></b><b class="l3"></b><b class="l0"></b><b class="l3"></b><b class="l0"></b><b class="l1"></b><b class="l1"></b><b class="l1"></b><b class="l0"></b><b class="l1"></b><b class="l2"></b><b class="l3"></b><b class="l3"></b><b class="l3"></b><b class="l3"></b></div></div><div class="mon"><span>5月</span><div class="days"><b class="pad"></b><b class="pad"></b><b class="pad"></b><b class="pad"></b><b class="pad"></b><b class="l2"></b><b class="l2"></b><b class="l3"></b><b class="l2"></b><b class="l3"></b><b class="l0"></b><b class="l0"></b><b class="l1"></b><b class="l3"></b><b class="l2"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l2"></b><b class="l1"></b><b class="l3"></b><b class="l3"></b><b class="l3"></b><b class="l3"></b><b class="l2"></b><b class="l1"></b><b class="l1"></b><b class="l0"></b><b class="l1"></b><b class="l1"></b><b class="l1"></b><b class="l3"></b><b class="l0"></b><b class="l2"></b><b class="l2"></b></div></div><div class="mon"><span>6月</span><div class="days"><b class="pad"></b><b class="l4"></b><b class="l2"></b><b class="l1"></b><b class="l2"></b><b class="l1"></b><b class="l3"></b><b class="l1"></b><b class="l2"></b><b class="l1"></b><b class="l4"></b><b class="l4"></b><b class="l3"></b><b class="l4 best"></b><b class="l4"></b><b class="l3"></b><b class="l4"></b><b class="l1"></b><b class="l2"></b><b class="l2"></b><b class="l1"></b><b class="l3"></b><b class="l2"></b><b class="l2"></b><b class="l3"></b><b class="l4"></b><b class="l4"></b><b class="l3"></b><b class="l2"></b><b class="l4"></b><b class="l4"></b></div></div><div class="mon"><span>7月</span><div class="days"><b class="pad"></b><b class="pad"></b><b class="pad"></b><b class="l3"></b><b class="l4"></b><b class="l0"></b><b class="l1"></b><b class="l4"></b><b class="l1"></b><b class="l1"></b><b class="l0"></b><b class="l3"></b><b class="l3"></b><b class="l1"></b><b class="l3"></b><b class="l3"></b><b class="l3"></b><b class="l0"></b><b class="l0"></b><b class="l4"></b><b class="l4"></b><b class="l4"></b><b class="l2"></b><b class="l2"></b><b class="l4"></b><b class="l2"></b><b class="l2"></b><b class="l1"></b><b class="l2"></b><b class="l3"></b><b class="l0"></b><b class="l2"></b><b class="l2"></b><b class="l0"></b></div></div><div class="mon"><span>8月</span><div class="days"><b class="pad"></b><b class="pad"></b><b class="pad"></b><b class="pad"></b><b class="pad"></b><b class="pad"></b><b class="l1"></b><b class="l0"></b><b class="l1"></b><b class="l0"></b><b class="l0"></b><b class="l2"></b><b class="l0"></b><b class="l2"></b><b class="l2"></b><b class="l0"></b><b class="l2"></b><b class="l1"></b><b class="l0"></b><b class="l0"></b><b class="l2"></b><b class="l2"></b><b class="l0"></b><b class="l1"></b><b class="l0"></b><b class="l2"></b><b class="l0"></b><b class="l2"></b><b class="l1"></b><b class="l0"></b><b class="l2"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b></div></div><div class="mon"><span>9月</span><div class="days"><b class="pad"></b><b class="pad"></b><b class="l0"></b><b class="l1"></b><b class="l2"></b><b class="l1"></b><b class="l0"></b><b class="l3"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l2"></b><b class="l0"></b><b class="l0"></b><b class="l3"></b><b class="l2"></b><b class="l1"></b><b class="l0"></b><b class="l0"></b><b class="l2"></b><b class="l0"></b><b class="l0"></b><b class="l2"></b><b class="l3"></b><b class="l1"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l2"></b><b class="l3"></b><b class="l0"></b></div></div><div class="mon"><span>10月</span><div class="days"><b class="pad"></b><b class="pad"></b><b class="pad"></b><b class="pad"></b><b class="l0"></b><b class="l2"></b><b class="l2"></b><b class="l3"></b><b class="l0"></b><b class="l0"></b><b class="l1"></b><b class="l0"></b><b class="l0"></b><b class="l4"></b><b class="l0"></b><b class="l2"></b><b class="l1"></b><b class="l4"></b><b class="l2"></b><b class="l3"></b><b class="l0"></b><b class="l3"></b><b class="l2"></b><b class="l0"></b><b class="l1"></b><b class="l1"></b><b class="l2"></b><b class="l1"></b><b class="l2"></b><b class="l1"></b><b class="l3"></b><b class="l1"></b><b class="l0"></b><b class="l3"></b><b class="l3"></b></div></div><div class="mon"><span>11月</span><div class="days"><b class="l0"></b><b class="l3"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l1"></b><b class="l1"></b><b class="l0"></b><b class="l0"></b><b class="l2"></b><b class="l2"></b><b class="l2"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l1"></b><b class="l3"></b><b class="l0"></b><b class="l3"></b><b class="l0"></b><b class="l0"></b><b class="l3"></b><b class="l3"></b><b class="l0"></b></div></div><div class="mon"><span>12月</span><div class="days"><b class="pad"></b><b class="pad"></b><b class="l0"></b><b class="l0"></b><b class="l2"></b><b class="l3"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l2"></b><b class="l3"></b><b class="l3"></b><b class="l2"></b><b class="l0"></b><b class="l2"></b><b class="l1"></b><b class="l0"></b><b class="l3"></b><b class="l0"></b><b class="l2"></b><b class="l2"></b><b class="l0"></b><b class="l2"></b><b class="l1"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l0"></b><b class="l3"></b></div></div></div>
+      <p class="sub">この日だけで 11 件。何があったか覚えてる？</p></section>
+<section class="slide t-orange" data-id="months" aria-label="4 / 15">
+      <p class="kicker">いちばん燃えた月</p>
+      <h2 class="display xl">6<small>月</small></h2>
+      <div class="bars">
+    <div class="col">
+      <span class="v">8</span>
+      <div class="bar" style="--v:0.042328042328042326"></div>
+      <span class="k">1</span>
+    </div>
+    <div class="col">
+      <span class="v">28</span>
+      <div class="bar" style="--v:0.14814814814814814"></div>
+      <span class="k">2</span>
+    </div>
+    <div class="col">
+      <span class="v">51</span>
+      <div class="bar" style="--v:0.2698412698412698"></div>
+      <span class="k">3</span>
+    </div>
+    <div class="col">
+      <span class="v">86</span>
+      <div class="bar" style="--v:0.455026455026455"></div>
+      <span class="k">4</span>
+    </div>
+    <div class="col">
+      <span class="v">99</span>
+      <div class="bar" style="--v:0.5238095238095238"></div>
+      <span class="k">5</span>
+    </div>
+    <div class="col peak">
+      <span class="v">189</span>
+      <div class="bar" style="--v:1"></div>
+      <span class="k">6</span>
+    </div>
+    <div class="col">
+      <span class="v">136</span>
+      <div class="bar" style="--v:0.7195767195767195"></div>
+      <span class="k">7</span>
+    </div>
+    <div class="col">
+      <span class="v">44</span>
+      <div class="bar" style="--v:0.2328042328042328"></div>
+      <span class="k">8</span>
+    </div>
+    <div class="col">
+      <span class="v">53</span>
+      <div class="bar" style="--v:0.2804232804232804"></div>
+      <span class="k">9</span>
+    </div>
+    <div class="col">
+      <span class="v">98</span>
+      <div class="bar" style="--v:0.5185185185185185"></div>
+      <span class="k">10</span>
+    </div>
+    <div class="col">
+      <span class="v">47</span>
+      <div class="bar" style="--v:0.24867724867724866"></div>
+      <span class="k">11</span>
+    </div>
+    <div class="col">
+      <span class="v">68</span>
+      <div class="bar" style="--v:0.35978835978835977"></div>
+      <span class="k">12</span>
+    </div></div>
+      <p class="sub">6月だけで 189 件。年間の 21% がこの月に集中。</p></section>
+<section class="slide t-indigo" data-id="rhythm" aria-label="5 / 15">
+      <p class="kicker">あなたのタイプは</p>
+      <h2 class="display md keep">日曜の夜型<wbr>エンジニア</h2>
+      <svg class="clock" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="12" /><line x1="50.00" y1="36.00" x2="50.00" y2="36.00" class="" style="--d:0ms" /><line x1="53.62" y1="36.48" x2="61.91" y2="5.57" class="pk" style="--d:25ms" /><line x1="57.00" y1="37.88" x2="57.00" y2="37.88" class="" style="--d:50ms" /><line x1="59.90" y1="40.10" x2="59.90" y2="40.10" class="" style="--d:75ms" /><line x1="62.12" y1="43.00" x2="62.12" y2="43.00" class="" style="--d:100ms" /><line x1="63.52" y1="46.38" x2="63.52" y2="46.38" class="" style="--d:125ms" /><line x1="64.00" y1="50.00" x2="64.00" y2="50.00" class="" style="--d:150ms" /><line x1="63.52" y1="53.62" x2="63.52" y2="53.62" class="" style="--d:175ms" /><line x1="62.12" y1="57.00" x2="62.12" y2="57.00" class="" style="--d:200ms" /><line x1="59.90" y1="59.90" x2="59.90" y2="59.90" class="" style="--d:225ms" /><line x1="57.00" y1="62.12" x2="73.00" y2="89.84" class="" style="--d:250ms" /><line x1="53.62" y1="63.52" x2="53.62" y2="63.52" class="" style="--d:275ms" /><line x1="50.00" y1="64.00" x2="50.00" y2="64.00" class="" style="--d:300ms" /><line x1="46.38" y1="63.52" x2="46.38" y2="63.52" class="" style="--d:325ms" /><line x1="43.00" y1="62.12" x2="27.00" y2="89.84" class="" style="--d:350ms" /><line x1="40.10" y1="59.90" x2="40.10" y2="59.90" class="" style="--d:375ms" /><line x1="37.88" y1="57.00" x2="37.88" y2="57.00" class="" style="--d:400ms" /><line x1="36.48" y1="53.62" x2="36.48" y2="53.62" class="" style="--d:425ms" /><line x1="36.00" y1="50.00" x2="36.00" y2="50.00" class="" style="--d:450ms" /><line x1="36.48" y1="46.38" x2="36.48" y2="46.38" class="" style="--d:475ms" /><line x1="37.88" y1="43.00" x2="37.88" y2="43.00" class="" style="--d:500ms" /><line x1="40.10" y1="40.10" x2="17.47" y2="17.47" class="" style="--d:525ms" /><line x1="43.00" y1="37.88" x2="27.00" y2="10.16" class="" style="--d:550ms" /><line x1="46.38" y1="36.48" x2="38.09" y2="5.57" class="" style="--d:575ms" /><text x="50.0" y="2.5">0</text><text x="99.0" y="51.5">6</text><text x="50.0" y="100.5">12</text><text x="1.0" y="51.5">18</text></svg>
+      <div class="week"><div class="wd peak"><div class="bar" style="--v:1"></div><span>日</span></div><div class="wd"><div class="bar" style="--v:0.8322981366459627"></div><span>月</span></div><div class="wd"><div class="bar" style="--v:0.8136645962732919"></div><span>火</span></div><div class="wd"><div class="bar" style="--v:0.6521739130434783"></div><span>水</span></div><div class="wd"><div class="bar" style="--v:0.7639751552795031"></div><span>木</span></div><div class="wd"><div class="bar" style="--v:0.6832298136645962"></div><span>金</span></div><div class="wd"><div class="bar" style="--v:0.8881987577639752"></div><span>土</span></div></div>
+      <p class="sub">ピークは 1時台。いちばん手が動くのは日曜日。</p></section>
+<section class="slide t-yellow" data-id="streak" aria-label="6 / 15">
+      <p class="kicker">最長連続記録</p>
+      <div class="chain" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i><i style="--i:16"></i><i style="--i:17"></i><i style="--i:18"></i><i style="--i:19"></i><i style="--i:20"></i><i style="--i:21"></i><i style="--i:22"></i><i style="--i:23"></i><i style="--i:24"></i><i style="--i:25"></i><i style="--i:26"></i><i style="--i:27"></i><i style="--i:28"></i><i style="--i:29"></i><i style="--i:30"></i><i style="--i:31"></i><i style="--i:32"></i><i style="--i:33"></i></div>
+      <div class="hero"><span class="num mega" data-to="34">34</span><span class="unit">日</span></div>
+      <p class="chip dark">5月30日（土） 〜 7月2日（木）</p>
+      <p class="sub">草が生えた日は 206 / 365 日。</p></section>
+<section class="slide t-black" data-id="repos" aria-label="7 / 15">
+      <p class="kicker">一番通ったリポジトリ</p>
+      <h2 class="display nowrap" style="font-size:9.95cqw">pixel-garden</h2>
+      <ol class="ranking">
+    <li style="--i:0">
+      <span class="rank">1</span>
+      <span class="name">pixel-garden</span>
+      <span class="meter"><i style="--v:1;--c:#3178c6"></i></span>
+      <span class="cnt">220</span>
+    </li>
+    <li style="--i:1">
+      <span class="rank">2</span>
+      <span class="name">🔒 Private repository</span>
+      <span class="meter"><i style="--v:0.6363636363636364;--c:#00ADD8"></i></span>
+      <span class="cnt">140</span>
+    </li>
+    <li style="--i:2">
+      <span class="rank">3</span>
+      <span class="name">dotfiles</span>
+      <span class="meter"><i style="--v:0.4090909090909091;--c:#89e051"></i></span>
+      <span class="cnt">90</span>
+    </li>
+    <li style="--i:3">
+      <span class="rank">4</span>
+      <span class="name">rust-ray</span>
+      <span class="meter"><i style="--v:0.3181818181818182;--c:#dea584"></i></span>
+      <span class="cnt">70</span>
+    </li>
+    <li style="--i:4">
+      <span class="rank">5</span>
+      <span class="name">notes</span>
+      <span class="meter"><i style="--v:0.13636363636363635;--c:#ff7ac6"></i></span>
+      <span class="cnt">30</span>
+    </li></ol>
+      <p class="sub">今年コミットしたリポジトリは全部で 5 個。</p></section>
+<section class="slide t-paper" data-id="languages" aria-label="8 / 15">
+      <p class="kicker">今年の相棒言語</p>
+      <h2 class="display nowrap" style="font-size:11.94cqw">TypeScript</h2>
+      <div class="langs">
+    <div class="lang" style="--w:0.4230769230769231;background:#3178c6;color:#ffffff;--i:0">
+      <span class="lname">TypeScript</span><span class="lpct">42%</span>
+    </div>
+    <div class="lang" style="--w:0.2692307692307692;background:#00ADD8;color:#ffffff;--i:1">
+      <span class="lname">Go</span><span class="lpct">27%</span>
+    </div>
+    <div class="lang" style="--w:0.17307692307692307;background:#89e051;color:#111111;--i:2">
+      <span class="lname">Shell</span><span class="lpct">17%</span>
+    </div>
+    <div class="lang" style="--w:0.1346153846153846;background:#dea584;color:#111111;--i:3">
+      <span class="lname">Rust</span><span class="lpct">13%</span>
+    </div></div>
+      <p class="sub">コミットの 42% が TypeScript のリポジトリ。</p></section>
+<section class="slide t-purple" data-id="collab" aria-label="9 / 15">
+      <p class="kicker">コードの外の仕事</p>
+      <h2 class="display md">プルリクエスト<br /><span class="num big" data-to="64">64</span><small> 本</small></h2>
+      <div class="dots" aria-hidden="true"><i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i><i style="--i:5"></i><i style="--i:6"></i><i style="--i:7"></i><i style="--i:8"></i><i style="--i:9"></i><i style="--i:10"></i><i style="--i:11"></i><i style="--i:12"></i><i style="--i:13"></i><i style="--i:14"></i><i style="--i:15"></i><i style="--i:16"></i><i style="--i:17"></i><i style="--i:18"></i><i style="--i:19"></i><i style="--i:20"></i><i style="--i:21"></i><i style="--i:22"></i><i style="--i:23"></i><i style="--i:24"></i><i style="--i:25"></i><i style="--i:26"></i><i style="--i:27"></i><i style="--i:28"></i><i style="--i:29"></i><i style="--i:30"></i><i style="--i:31"></i><i style="--i:32"></i><i style="--i:33"></i><i style="--i:34"></i><i style="--i:35"></i><i style="--i:36"></i><i style="--i:37"></i><i style="--i:38"></i><i style="--i:39"></i><i style="--i:40"></i><i style="--i:41"></i><i style="--i:42"></i><i style="--i:43"></i><i style="--i:44"></i><i style="--i:45"></i><i style="--i:46"></i><i style="--i:47"></i><i style="--i:48"></i><i style="--i:49"></i><i style="--i:50"></i><i style="--i:51"></i><i style="--i:52"></i><i style="--i:53"></i><i style="--i:54"></i><i style="--i:55"></i><i style="--i:56"></i><i style="--i:57"></i><i style="--i:58"></i><i style="--i:59"></i><i style="--i:60"></i><i style="--i:61"></i><i style="--i:62"></i><i style="--i:63"></i></div>
+      <div class="stats">
+        <div class="stat"><div class="sv"><span class="num " data-to="58">58</span></div><div class="sl">マージ</div></div>
+        <div class="stat"><div class="sv"><span class="num " data-to="31">31</span></div><div class="sl">レビュー</div></div>
+        <div class="stat"><div class="sv"><span class="num " data-to="12">12</span></div><div class="sl">Issue</div></div>
+      </div>
+      <p class="sub">コミットだけが仕事じゃない。</p></section>
+<section class="slide t-teal" data-id="newrepos" aria-label="10 / 15">
+      <p class="kicker">今年生まれたリポジトリ</p>
+      <div class="hero"><span class="num mega" data-to="3">3</span><span class="unit">個</span></div>
+      <ul class="tags"><li style="--i:0">rust-ray<em>★40</em></li><li style="--i:1">pixel-garden<em>★128</em></li><li class="more">🔒 ×1</li></ul>
+      <p class="sub">月に 0.3 個のペースで何かを始めていた。</p></section>
+<section class="slide t-clay" data-id="ai" aria-label="11 / 15">
+      <p class="kicker">AI と書いたコミット</p>
+      <div class="donut-wrap">
+        <svg class="donut" viewBox="0 0 100 100" aria-hidden="true">
+          <circle cx="50" cy="50" r="40" class="track" />
+          <circle cx="50" cy="50" r="40" class="arc" style="--len:107.2;--C:251.3" />
+        </svg>
+        <div class="donut-num"><span class="num big" data-to="43">43</span><small>%</small></div>
+      </div>
+      <ul class="tools"><li>Claude<em>100</em></li><li>Copilot<em>28</em></li></ul>
+      <svg class="trend" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="8.0,61.2 15.6,71.0 23.3,70.1 30.9,45.8 38.5,50.0 46.2,45.3 53.8,53.5 61.5,57.4 69.1,53.5 76.7,55.7 84.4,65.3 92.0,47.0" /><circle cx="8.0" cy="61.2" r="2.2" /><circle cx="15.6" cy="71.0" r="2.2" /><circle cx="23.3" cy="70.1" r="2.2" /><circle cx="30.9" cy="45.8" r="2.2" /><circle cx="38.5" cy="50.0" r="2.2" /><circle cx="46.2" cy="45.3" r="2.2" /><circle cx="53.8" cy="53.5" r="2.2" /><circle cx="61.5" cy="57.4" r="2.2" /><circle cx="69.1" cy="53.5" r="2.2" /><circle cx="76.7" cy="55.7" r="2.2" /><circle cx="84.4" cy="65.3" r="2.2" /><circle cx="92.0" cy="47.0" r="2.2" /></svg>
+      <p class="sub">調べた 300 コミットのうち 128 件に AI の共作者がいた。</p>
+      <p class="tiny">Co-Authored-By トレーラーで判定。上位 5 リポジトリのデフォルトブランチが対象。</p></section>
+<section class="slide t-zenn" data-id="zenn" aria-label="12 / 15">
+      <p class="kicker">Zenn で書いた記事</p>
+      <div class="hero"><span class="num mega" data-to="4">4</span><span class="unit">本</span></div>
+      <div class="stats light">
+        <div class="stat"><div class="sv"><span class="num " data-to="593">593</span></div><div class="sl">いいね</div></div>
+        <div class="stat"><div class="sv"><span class="num " data-to="38000">38,000</span></div><div class="sl">文字</div></div>
+      </div>
+      <p class="sub">文庫本にすると約 0.4 冊ぶん。</p></section>
+<section class="slide t-white" data-id="zenntop" aria-label="13 / 15">
+      <p class="kicker">いちばん読まれた記事</p>
+      <div class="emoji">🦀</div>
+      <h2 class="display sm">Rust でレイトレーサーを一から書いた</h2>
+      <p class="chip blue">♥ 340</p>
+      <p class="sub">6月2日（火）に公開。</p></section>
+<section class="slide t-dark" data-id="crossover" aria-label="14 / 15">
+      <p class="kicker">コードと言葉の一年</p>
+      <h2 class="display md">書いて、<br />書いた。</h2>
+      <div class="xchart">
+    <div class="xcol">
+      <div class="emojis"></div>
+      <div class="bar" style="--v:0.042328042328042326"></div>
+      <span class="k">1</span>
+    </div>
+    <div class="xcol">
+      <div class="emojis"></div>
+      <div class="bar" style="--v:0.14814814814814814"></div>
+      <span class="k">2</span>
+    </div>
+    <div class="xcol">
+      <div class="emojis"><span>🎨</span></div>
+      <div class="bar" style="--v:0.2698412698412698"></div>
+      <span class="k">3</span>
+    </div>
+    <div class="xcol">
+      <div class="emojis"></div>
+      <div class="bar" style="--v:0.455026455026455"></div>
+      <span class="k">4</span>
+    </div>
+    <div class="xcol">
+      <div class="emojis"></div>
+      <div class="bar" style="--v:0.5238095238095238"></div>
+      <span class="k">5</span>
+    </div>
+    <div class="xcol">
+      <div class="emojis"><span>🦀</span><span>🛠️</span></div>
+      <div class="bar" style="--v:1"></div>
+      <span class="k">6</span>
+    </div>
+    <div class="xcol">
+      <div class="emojis"></div>
+      <div class="bar" style="--v:0.7195767195767195"></div>
+      <span class="k">7</span>
+    </div>
+    <div class="xcol">
+      <div class="emojis"></div>
+      <div class="bar" style="--v:0.2328042328042328"></div>
+      <span class="k">8</span>
+    </div>
+    <div class="xcol">
+      <div class="emojis"><span>🧩</span></div>
+      <div class="bar" style="--v:0.2804232804232804"></div>
+      <span class="k">9</span>
+    </div>
+    <div class="xcol">
+      <div class="emojis"></div>
+      <div class="bar" style="--v:0.5185185185185185"></div>
+      <span class="k">10</span>
+    </div>
+    <div class="xcol">
+      <div class="emojis"></div>
+      <div class="bar" style="--v:0.24867724867724866"></div>
+      <span class="k">11</span>
+    </div>
+    <div class="xcol">
+      <div class="emojis"></div>
+      <div class="bar" style="--v:0.35978835978835977"></div>
+      <span class="k">12</span>
+    </div></div>
+      <p class="legend"><i class="g"></i>コントリビューション <span>📝 Zenn の記事</span></p>
+      <p class="sub">6月に一番コードを書き、6月に一番記事を書いた。</p></section>
+<section class="slide t-summary" data-id="summary" aria-label="15 / 15">
+      <div class="card-top">
+        <div class="avatar sm initial">O</div>
+        <div><p class="who">@octo-sample</p><p class="yr">2026 highlights</p></div>
+      </div>
+      <h2 class="display md keep">日曜の夜型<wbr>エンジニア</h2>
+      <dl class="grid"><div><dt>コントリビューション</dt><dd style="font-size:6.40cqw">907</dd></div><div><dt>最長連続</dt><dd style="font-size:6.40cqw">34日</dd></div><div><dt>相棒言語</dt><dd style="font-size:4.72cqw">TypeScript</dd></div><div><dt>新しいリポジトリ</dt><dd style="font-size:6.40cqw">3個</dd></div><div><dt>AI 共作率</dt><dd style="font-size:6.40cqw">43%</dd></div><div><dt>Zenn の記事</dt><dd style="font-size:6.40cqw">4本</dd></div></dl>
+      <p class="sub">これはサンプルです。あなたの一年は Claude Code で。</p>
+      <div class="actions">
+        <a class="btn" target="_blank" rel="noopener" href="https://twitter.com/intent/tweet?text=2026%E5%B9%B4%E3%81%AE%20%40octo-sample%0A%E6%97%A5%E6%9B%9C%E3%81%AE%E5%A4%9C%E5%9E%8B%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%8B%E3%82%A2%0A%E3%82%B3%E3%83%B3%E3%83%88%E3%83%AA%E3%83%93%E3%83%A5%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%3A%20907%0A%E6%9C%80%E9%95%B7%E9%80%A3%E7%B6%9A%3A%2034%E6%97%A5%0A%E7%9B%B8%E6%A3%92%E8%A8%80%E8%AA%9E%3A%20TypeScript%0A%E6%96%B0%E3%81%97%E3%81%84%E3%83%AA%E3%83%9D%E3%82%B8%E3%83%88%E3%83%AA%3A%203%E5%80%8B%0AAI%20%E5%85%B1%E4%BD%9C%E7%8E%87%3A%2043%25%0AZenn%20%E3%81%AE%E8%A8%98%E4%BA%8B%3A%204%E6%9C%AC%0A%23kotoshi">X でシェア</a>
+        <button class="btn ghost" data-action="restart">最初から</button>
+      </div>
+      <p class="brand">kotoshi</p></section>
+    <button class="nav prev" aria-label="前へ"></button>
+    <button class="nav next" aria-label="次へ"></button>
+  </div>
+</main>
+<script>
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const bars = [...document.querySelectorAll('.progress span')];
+  const card = document.querySelector('.card');
+  let i = 0;
+  const countUp = (root) => root.querySelectorAll('.num').forEach((el) => {
+    const to = Number(el.dataset.to) || 0;
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, (t - t0) / 900);
+      el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))).toLocaleString('ja-JP');
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+  const show = (n) => {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    bars.forEach((b, k) => { b.classList.toggle('done', k < i); b.classList.toggle('now', k === i); });
+    card.style.color = getComputedStyle(slides[i]).color;
+    countUp(slides[i]);
+    history.replaceState(null, '', '#' + slides[i].dataset.id);
+  };
+  if (new URLSearchParams(location.search).has('all')) {
+    document.body.classList.add('all');
+    const stage = document.querySelector('.stage');
+    slides.forEach((s) => { const f = document.createElement('div'); f.className = 'frame'; f.appendChild(s); stage.appendChild(f); });
+    return;
+  }
+  document.querySelector('.nav.prev').onclick = () => show(i - 1);
+  document.querySelector('.nav.next').onclick = () => show(i + 1);
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    if (e.key === 'ArrowLeft') show(i - 1);
+  });
+  document.querySelector('[data-action=restart]')?.addEventListener('click', () => show(0));
+  const start = slides.findIndex((s) => '#' + s.dataset.id === location.hash);
+  show(start > 0 ? start : 0);
+})();
+</script>
+</body>
+</html>
