@@ -1,0 +1,13 @@
+{
+  "name": "kotoshi",
+  "version": "0.1.0",
+  "description": "Your year on GitHub (and Zenn), as story-style highlight slides. A Claude Code skill.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test test/",
+    "demo": "node scripts/build-demo.mjs"
+  }
+}

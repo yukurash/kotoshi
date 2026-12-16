@@ -1,0 +1,6 @@
+node_modules/
+out/
+kotoshi-*.json
+kotoshi-*.html
+narrative.json
+*-private/
