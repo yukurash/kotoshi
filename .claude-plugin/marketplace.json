@@ -1,0 +1,15 @@
+{
+  "name": "kotoshi",
+  "owner": {
+    "name": "yukurash"
+  },
+  "description": "kotoshi: your year on GitHub (and Zenn) as highlight slides",
+  "plugins": [
+    {
+      "name": "kotoshi",
+      "source": "./",
+      "description": "Your year on GitHub (and Zenn) as story-style highlight slides",
+      "version": "0.1.0"
+    }
+  ]
+}

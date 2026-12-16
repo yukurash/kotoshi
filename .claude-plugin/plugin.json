@@ -1,0 +1,11 @@
+{
+  "name": "kotoshi",
+  "version": "0.1.0",
+  "description": "Your year on GitHub (and Zenn) as story-style highlight slides",
+  "author": {
+    "name": "yukurash"
+  },
+  "repository": "https://github.com/yukurash/kotoshi",
+  "license": "MIT",
+  "keywords": ["github", "zenn", "year-in-review", "wrapped"]
+}
