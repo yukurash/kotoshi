@@ -282,7 +282,7 @@ function zennTop(d, n) {
   return {
     id: 'zenntop', theme: 't-white',
     html: `
-      <p class="kicker">いちばん読まれた記事</p>
+      <p class="kicker">いちばんいいねされた記事</p>
       <div class="emoji">${esc(a.emoji || '📝')}</div>
       <h2 class="display sm">${esc(a.title)}</h2>
       <p class="chip blue">♥ ${fmt(a.likes)}</p>
